@@ -1,15 +1,14 @@
-name: Build Super Meat Boy iOS
+name: Build Unsigned iOS IPA
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
@@ -19,34 +18,29 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: xcodegen generate
 
-      - name: Build iOS IPA
+      - name: Build unsigned .app
         run: |
-          set -euo pipefail
-          xcodebuild build \
-            -project SuperMeatBoy.xcodeproj \
-            -scheme SuperMeatBoy \
+          xcodebuild \
+            -project PvZGardenOps.xcodeproj \
+            -scheme PvZGardenOps \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Package IPA
+      - name: Package .ipa
         run: |
-          set -euo pipefail
-          rm -rf Payload SuperMeatBoy.ipa
           mkdir -p Payload
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          test -n "$APP_PATH"
-          cp -R "$APP_PATH" Payload/
-          zip -rq SuperMeatBoy.ipa Payload
+          cp -r build/Build/Products/Release-iphoneos/PvZGardenOps.app Payload/
+          zip -r PvZGardenOps.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SuperMeatBoy-iOS-ipa
-          path: SuperMeatBoy.ipa
+          name: PvZGardenOps-IPA
+          path: PvZGardenOps.ipa
