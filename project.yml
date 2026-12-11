@@ -1,34 +1,56 @@
-name: SuperMeatBoy
+name: PvZGardenOps
 options:
-  bundleIdPrefix: com.cyberstios
+  bundleIdPrefix: com.customport
   deploymentTarget:
-    iOS: "15.0"
-  xcodeVersion: "16.4"
-  generateEmptyDirectories: true
+    iOS: "14.0"
+  xcodeVersion: "16.0"
 
 settings:
   base:
-    SWIFT_VERSION: "5.0"
-    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
-    TARGETED_DEVICE_FAMILY: "1"
-    ARCHS: "arm64"
-    ONLY_ACTIVE_ARCH: "NO"
-    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
-    GENERATE_INFOPLIST_FILE: "YES"
-    INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
-    INFOPLIST_KEY_UIStatusBarHidden: "YES"
-    INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    # Disable automatic code signing for unsigned .ipa builds in GitHub Actions
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+    # Enable C++20 for core game logic and Metal integration
+    CLANG_CXX_LANGUAGE_STANDARD: "c++20"
+    CLANG_CXX_LIBRARY: "libc++"
+    # Bridging header to expose Objective-C++ / C++ wrappers to Swift
+    SWIFT_OBJC_BRIDGING_HEADER: "ios/Bridging-Header.h"
+    ENABLE_BITCODE: "NO"
 
 targets:
-  SuperMeatBoy:
+  PvZGardenOps:
     type: application
     platform: iOS
+    deploymentTarget: "14.0"
     sources:
-      - path: Sources
+      # Swift and Objective-C++ entry points (AppDelegate, ViewController, Renderer.mm)
+      - path: ios
+      # Core C++ game engine, physics, and wave logic
+      - path: src
+      # Metal shaders (.metal) compiled automatically into default.metallib
+      - path: shaders
+      # 3D models, textures, and audio files preserved as a folder reference
+      - path: assets
+        type: folder
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.cyberstios.supermeatboy
-        PRODUCT_NAME: SuperMeatBoy
-        GENERATE_INFOPLIST_FILE: "YES"
-        CODE_SIGN_STYLE: Manual
-        DEVELOPMENT_TEAM: ""
+        PRODUCT_BUNDLE_IDENTIFIER: com.customport.pvzgardenops
+        INFOPLIST_FILE: ios/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Prevent Xcode from altering raw PNG texture formats
+        COMPRESS_PNG_FILES: "NO"
+        STRIP_PNG_TEXT: "NO"
+        # Maximum speed optimization for C++ and Metal code
+        GCC_OPTIMIZATION_LEVEL: "3"
+    dependencies:
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: ModelIO.framework
+      - sdk: simd.framework
+      - sdk: QuartzCore.framework
+      - sdk: UIKit.framework
+      - sdk: AVFoundation.framework
